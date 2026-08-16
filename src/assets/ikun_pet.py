@@ -93,49 +93,6 @@ class AudioPlayer:
             pass
 
 
-# ── 对话气泡（独立窗口，不遮挡宠物） ────────────────────
-class SpeechBubble:
-    def __init__(self):
-        self.win = None
-        self.after_id = None
-
-    def show(self, x: int, y: int, text: str):
-        self.hide()
-        self.win = tk.Toplevel()
-        self.win.overrideredirect(True)
-        self.win.attributes("-topmost", True)
-        self.win.attributes("-transparentcolor", "black")
-
-        w = max(len(text) * 16 + 30, 120)
-        img = Image.new("RGBA", (w, 52), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle([3, 2, w - 3, 34], radius=12,
-                            fill=(255, 255, 255, 240), outline=(255, 90, 90, 255))
-        d.polygon([(w // 2 - 8, 34), (w // 2 + 8, 34), (w // 2, 48)],
-                  fill=(255, 255, 255, 240))
-        d.text((12, 8), text, fill=(60, 60, 60))
-
-        self.photo = ImageTk.PhotoImage(img)
-        tk.Label(self.win, image=self.photo, bg="black").pack()
-        self.win.geometry(f"+{x - w // 2}+{y - 55}")
-
-        self.after_id = self.win.after(3000, self.hide)
-
-    def hide(self):
-        if self.after_id:
-            try:
-                self.win.after_cancel(self.after_id)
-            except Exception:
-                pass
-            self.after_id = None
-        if self.win:
-            try:
-                self.win.destroy()
-            except Exception:
-                pass
-            self.win = None
-
-
 # ── 桌面宠物主程序 ─────────────────────────────────────
 class IkunPet:
     def __init__(self):
@@ -165,7 +122,6 @@ class IkunPet:
 
         # 组件
         self.player = AudioPlayer(AUDIO_FILE)
-        self.bubble = SpeechBubble()
 
         # 状态
         self.facing_right = True
@@ -303,12 +259,9 @@ class IkunPet:
     def _resume_walk(self):
         self.walking = True
 
-    # ── 说话（音频+气泡） ──
+    # ── 说话（仅音频，气泡已由 Stop Hook 原生通知替代） ──
     def _speak(self):
-        line = random.choice(SPEECH_LINES)
         self.player.play()
-        self.root.attributes("-topmost", True)
-        self.bubble.show(self.x + self.img_w // 2, self.y, line)
 
     # ── 托盘图标 ──
     def _start_tray(self):
@@ -337,7 +290,6 @@ class IkunPet:
         except Exception:
             pass
         self.player.stop()
-        self.bubble.hide()
         self.root.destroy()
         if self.lock:
             self.lock.close()

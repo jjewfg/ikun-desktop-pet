@@ -1,6 +1,16 @@
 # 🐔 IKUN Desktop Pet — ZCode 桌面宠物 + 任务完成音效提醒
 
-一个为 [ZCode](https://z.ai) 打造的桌面宠物插件：像素风 IKUN 小鸡在桌面漫步，**ZCode 每次回复结束自动播放自定义音效**（通过原生 Stop Hook 实现，不依赖模型记忆）。
+一个为 [ZCode](https://z.ai) 打造的桌面宠物插件：像素风 IKUN 小鸡在桌面漫步，**ZCode 每次回复结束自动播放音效 + 弹出 Windows 原生通知**（显示本次完成内容摘要，通过原生 Stop Hook 实现，不依赖模型记忆）。
+
+## 📋 更新日志
+
+### v1.1.0
+- 🗑️ 移除桌宠点击气泡（PIL 默认字体不支持中文导致乱码）
+- 🔔 Stop Hook 新增 **Windows 原生 Toast 通知**，自动显示本次回复摘要（winotify，Unicode 无乱码）
+- 🔊 桌宠点击简化为纯音效播放
+
+### v1.0.0
+- 初始版本：像素桌宠、MCI 音效、Stop Hook、托盘图标、一键安装
 
 ## ✨ 特性
 
@@ -30,11 +40,11 @@ install.bat
 | 操作 | 效果 |
 |------|------|
 | 双击桌面「启动IKUN桌宠.bat」 | 启动桌宠（常驻） |
-| 单击桌宠 | 播放音效 + 对话气泡 |
+| 单击桌宠 | 播放音效 |
 | 拖拽桌宠 | 移动位置 |
 | 右键桌宠 | 菜单：说话/暂停走动/继续走动/退出 |
 | 托盘图标 | 显示/隐藏/说话/退出 |
-| ZCode 回复结束 | **自动播放音效**（Stop Hook 原生触发） |
+| ZCode 回复结束 | **自动播放音效 + 原生 Toast 通知（含本次完成摘要）** |
 
 ## 🎨 自定义素材
 
@@ -77,7 +87,7 @@ python src/tools/convert_pixel.py 你的图片.png
 
 - Windows 10/11
 - Python 3.10+（`tkinter` 内置）
-- `pip install pillow pystray pywin32`（托盘图标；不可用时自动降级）
+- `pip install pillow winotify pystray pywin32`（通知 + 托盘图标；不可用时自动降级）
 - `pip install rembg onnxruntime`（可选，仅重新生成形象时需要）
 
 ## ⚠️ 踩坑记录（对你有用的话）
